@@ -1,0 +1,564 @@
+{
+  "meta": {
+    "title": "我的第一个小游戏",
+    "subtitle": "从《刺猬的苹果雨》开始。先玩 45 秒，再挑一处你最想改的地方。",
+    "domain": "小游戏制作",
+    "target_user": "想亲手做出一款能玩的小游戏、还不知道怎么开口的人",
+    "summary_4lines": [
+      "用方向键或左右拖动，让刺猬去接苹果。",
+      "红苹果加 1 分，金苹果加 5 分，紫色刺球扣 3 分，最低 0 分。",
+      "先玩一局，记住哪一刻最开心，哪一刻最着急。",
+      "选一句发给 AI。方括号内已有示例，换成你的真实感受就好。"
+    ]
+  },
+  "anchor": {
+    "raw_input": "我要做一个小游戏",
+    "real_goal": "先玩完一局，再亲手决定改哪条规则，做出一版自己愿意再玩的小游戏。",
+    "first_step_hint": "打开《刺猬的苹果雨》玩一局，把括号里的感受换成自己的。",
+    "first_prompt_copy": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。"
+  },
+  "conversation_openers": [
+    {
+      "label": "先玩再改",
+      "fit_for": "想让这一局的节奏更合自己心意",
+      "first_message": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。",
+      "target_node_id": "trial"
+    },
+    {
+      "label": "换个玩法",
+      "fit_for": "想从三个小点子里挑一个做出来",
+      "first_message": "我想换个玩法。请给我 3 个用[一只手]就能玩的小游戏点子，每个用一句话讲清怎么玩。",
+      "target_node_id": "ideas"
+    },
+    {
+      "label": "边做边学",
+      "fit_for": "想知道苹果碰到刺猬时，分数为什么会变",
+      "first_message": "请用[接住一颗红苹果]做例子，带我看懂《刺猬的苹果雨》怎么判断接住、怎么加分。",
+      "target_node_id": "score"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "game",
+      "label": "我要做一个小游戏",
+      "category": "core",
+      "layer": 1,
+      "plain_explain": "你已经有了一局 45 秒的接苹果游戏。喜欢这个点子就从试玩开始，想做别的就点「换个玩法」，想拆开看就点「怎么算分」。",
+      "importance": 5
+    },
+    {
+      "id": "loop",
+      "label": "一局怎么玩",
+      "category": "foundation",
+      "layer": 2,
+      "plain_explain": "像在树下拿篮子接果子，每次都要看清掉下来的是什么，再决定往哪边跑。45 秒内，你会反复做这个小选择。",
+      "importance": 4,
+      "better_guide": {
+        "score_60": "只说主角是只可爱的刺猬。",
+        "score_95": "两句话就能讲清往哪动、该接什么、什么时候结算。",
+        "check_item": "朋友能说出看到紫色刺球该往哪儿走吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当我的试玩搭档，把[刺猬接苹果]讲给第一次玩的人听。只讲手怎么动、目标是什么。",
+          "expected_reply": "一段可以直接放在开始按钮旁的玩法说明。",
+          "why_works": "先说手要做什么，玩家才能马上试。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "假设[金苹果和刺球同时落下]，请用三句话演一遍玩家会怎么选，每种选择可能赚几分。",
+          "expected_reply": "一段有得分也有风险的具体小场景。",
+          "why_works": "把规则放进一次选择里，就能看出哪里有趣。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "开场只留[两行字]，让人知道该接什么、该躲什么和一局多久，把详细分值留给图例。",
+          "expected_reply": "一版可以贴进游戏的两行说明和一份分值图例。",
+          "why_works": "把马上要做的事放前面，数字也有地方查。"
+        }
+      ],
+      "jargon_buster": "核心玩法 → 玩家一遍遍愿意做的那件事。"
+    },
+    {
+      "id": "score",
+      "label": "怎么算分",
+      "category": "foundation",
+      "layer": 2,
+      "plain_explain": "像收银员扫条码，苹果进了接取范围才记账，每颗只扫一次。红苹果加 1 分，金苹果加 5 分，紫色刺球扣 3 分，最低 0 分。",
+      "importance": 5,
+      "better_guide": {
+        "score_60": "只告诉你接苹果会加分。",
+        "score_95": "能指出哪里判断接住、哪里改分数，以及同一颗为什么只算一次。",
+        "check_item": "从 0 分依次接到刺球、红苹果、金苹果，结果是 0、1、6 吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请用[接住一颗红苹果]做例子，带我看懂《刺猬的苹果雨》怎么判断接住、怎么加分。",
+          "expected_reply": "一段按苹果落下、接住、记一次分的顺序写的说明。",
+          "why_works": "跟着一颗苹果走，容易把画面和代码对起来。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "请看我这份[游戏文件]，找出判断接住和改变分数的原句，每句旁边写一句我看得懂的解释。",
+          "expected_reply": "你能在自己文件里搜到的几行代码和逐句批注。",
+          "why_works": "对照手里的版本，学完就能找到改分的位置。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "我现在只有[1 分]，碰到刺球后又接到一颗金苹果，最后几分？再教我查同一颗苹果会不会算两次。",
+          "expected_reply": "分数会先到 0 再到 5，你也会知道在哪一处检查重复计分。",
+          "why_works": "从低分开始，能同时检验扣分下限和下一次加分。"
+        }
+      ],
+      "jargon_buster": "碰撞检测 → 游戏每一刻都在看，掉下来的东西有没有碰到能接住它的地方。"
+    },
+    {
+      "id": "move",
+      "label": "怎么控制",
+      "category": "foundation",
+      "layer": 2,
+      "plain_explain": "就像移动桌上的杯垫，手往左它就往左，到了桌沿便停住。手指拖动和按方向键，都要能带刺猬走到画面两边。",
+      "importance": 4,
+      "better_guide": {
+        "score_60": "只讲支持键盘和手机。",
+        "score_95": "按下、松开、快速换向和拖出边界都有明确结果。",
+        "check_item": "先往右走，突然松开再往左，刺猬会听话吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当我的游戏搭档，用[电脑方向键]举例，告诉我按一下、按住、松开分别应该看到什么。",
+          "expected_reply": "三种手上动作和对应的屏幕变化。",
+          "why_works": "把每个动作说清楚，出问题时更容易讲给别人听。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我还想用[手指拖动]。请画一张文字小图，标出手指放在哪儿能看清刺猬和快落地的苹果。",
+          "expected_reply": "一张标有操作区、刺猬和落点的简图。",
+          "why_works": "先考虑手会挡住哪里，再决定拖动方式。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "我遇到[手指滑出画面再松开]的情况，帮我检查这时会不会一直跑，再列两步让我复测。",
+          "expected_reply": "一处具体检查位置和两步重现办法。",
+          "why_works": "真实的意外操作比笼统问顺不顺更好验证。"
+        }
+      ],
+      "jargon_buster": "输入处理 → 把按键、拖动和松手变成刺猬的动作。"
+    },
+    {
+      "id": "trial",
+      "label": "先玩再改",
+      "category": "action",
+      "layer": 3,
+      "plain_explain": "先玩一局，记下从哪一刻开始跟不上。第二局只改一个地方，才能分清究竟是什么让你玩得更顺。",
+      "importance": 5,
+      "better_guide": {
+        "score_60": "说太难了，结果速度、得分和时长一起变。",
+        "score_95": "留下原版，只改一处，再用同样的操作对比两局。",
+        "check_item": "能一句话说出新旧两版哪里不同吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。",
+          "expected_reply": "一份保留原版、只调整下落速度的试玩版和改动说明。",
+          "why_works": "把感受和想改的地方一起说，对比时就知道该看什么。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "新旧两版我各玩了一局，最明显的区别是[最后十秒终于能追上]。帮我列一张再玩一局时能顺手记的小表。",
+          "expected_reply": "一张只记版本、分数和最难那一刻的小表。",
+          "why_works": "分数受运气影响，记下具体时刻更能说明手感。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "我喜欢[新版的结尾]。请保留这个节奏，开头按原版来，检查前后衔接时苹果会不会突然加速。",
+          "expected_reply": "一版前后变化平顺的游戏，以及验证速度变化的办法。",
+          "why_works": "具体说清喜欢哪一段，可以保住已经好玩的部分。"
+        }
+      ]
+    },
+    {
+      "id": "ideas",
+      "label": "换个玩法",
+      "category": "action",
+      "layer": 3,
+      "plain_explain": "先挑一个你想重复做的动作，比如点一下让青蛙跳，或按住让小船靠岸。选定动作后再加角色和场景。",
+      "importance": 4,
+      "better_guide": {
+        "score_60": "三个点子都换了主角，手上的动作却一样。",
+        "score_95": "三种点子分别靠点按、按住或拖动，玩起来有明显区别。",
+        "check_item": "不用说主角名字，你能演出三种不同的手势吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "我想换个玩法。请给我 3 个用[一只手]就能玩的小游戏点子，每个用一句话讲清怎么玩。",
+          "expected_reply": "三个简短点子，每个都有一个动作和一个目标。",
+          "why_works": "限制为单手操作，第一版更容易做完。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我选[第 2 个点子]。请演一遍从开始到结束的过程，写出第一秒做什么、成功和失误各会怎样。",
+          "expected_reply": "一段能在脑中试玩的短剧本。",
+          "why_works": "演一遍实际过程，可以发现缺少的规则。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "把它缩成[一屏]能玩的版本，只留一个主要动作，写清结束条件，并告诉我第一版可以先省掉什么。",
+          "expected_reply": "一份很短的制作清单，区分必做和可晚点做的内容。",
+          "why_works": "给第一版划出终点，更容易早点玩上。"
+        }
+      ]
+    },
+    {
+      "id": "build",
+      "label": "做出新版",
+      "category": "action",
+      "layer": 3,
+      "plain_explain": "说清要留下什么、只改什么、最后拿到什么。旧版单独留着，试过新游戏再决定喜欢哪一份。",
+      "importance": 5,
+      "better_guide": {
+        "score_60": "得到几段零散代码，还要自己猜应该贴到哪里。",
+        "score_95": "拿到一份独立的游戏文件，打开就能开始，结束还能再玩。",
+        "check_item": "关掉网络再打开新版，能进入游戏吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当我的制作搭档，把[刚才定好的玩法]写成一张小清单，只列操作、得分、结束和再来一局。",
+          "expected_reply": "一张能逐条对照的四项清单。",
+          "why_works": "先确认这一局怎么结束，就不会只做出能动的开头。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "照这张清单做成[小游戏试玩版.html]，画面和声音都放进这一个文件，电脑上双击就能玩，保留原文件。",
+          "expected_reply": "一个能独立打开的小游戏文件，或可完整保存的文件内容。",
+          "why_works": "把交付方式说清楚，拿到后就知道怎么打开。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "请用[断网后重新打开]的方式验一遍，从开始玩到结算再重开。没实际测过的地方单独列出来。",
+          "expected_reply": "一份实际完成的检查记录和仍需上手试的项目。",
+          "why_works": "重新打开能查出是否有东西仍依赖网络。"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "label": "再玩一局",
+      "category": "action",
+      "layer": 3,
+      "plain_explain": "第一局能跑完，再检查第二局。看看时间、分数和画面里的东西有没有从头来，结束后还能不能意外得分。",
+      "importance": 5,
+      "better_guide": {
+        "score_60": "看见开始画面就说游戏做好了。",
+        "score_95": "玩到结束再按重玩，确认本局分数清零、时间恢复、旧物品消失。",
+        "check_item": "重玩后第一颗苹果还没落下时，是 0 分和新的倒计时吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当第一次玩的朋友，替[刺猬的苹果雨]列一份开局、得分、结束、重玩四步检查单，每步只写该看到什么。",
+          "expected_reply": "一份可以边玩边打勾的简短清单。",
+          "why_works": "用肉眼能看到的结果做检查，初学者也能判断。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我看到[结算后分数还在变]。请告诉我最短的重现步骤，先查清发生原因，再只修这个问题。",
+          "expected_reply": "一条复现路线、可核对的原因和针对这个问题的修正。",
+          "why_works": "说出发生的时机，能把排查范围缩小到结算前后。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "修完后请连续重玩[两次]，分别记下每次开始的分数和剩余时间。不能实际操作就给我一张空表。",
+          "expected_reply": "两次重玩的实测结果，或一张可自己填写的验收表。",
+          "why_works": "重复操作容易暴露上局留下来的东西。"
+        }
+      ]
+    },
+    {
+      "id": "touch",
+      "label": "拖动更顺手",
+      "category": "upgrade",
+      "layer": 4,
+      "plain_explain": "先把最不舒服的一次拖动说清楚。是手挡住刺猬、松手后还在滑，还是靠近边缘就碰不到苹果？这三件事要分开试。",
+      "importance": 4,
+      "better_guide": {
+        "score_60": "只把角色放大，手指仍挡住落点。",
+        "score_95": "从画面下方也能拖动，左右移动时看得清角色，松手后不会误跑。",
+        "check_item": "单手从最左拖到最右，角色有没有突然跳走？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当我的手机试玩搭档，我用[右手拇指]经常挡住刺猬。先给两个不用加按钮的办法。",
+          "expected_reply": "两种可以单手试的拖动方式，以及各自的好处。",
+          "why_works": "说明哪只手在挡画面，比要求界面更好看具体。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我选[手指放在刺猬下方也能拖]，帮我做一个试玩版，保留电脑方向键的操作。",
+          "expected_reply": "一份触摸操作改善、键盘仍能使用的版本。",
+          "why_works": "说清旧操作也要保留，可以继续用电脑对照。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "我在[小屏手机]上试时，手指刚碰屏幕刺猬就跳了一段。请让它从原地跟着手指移动，再测两边的边界。",
+          "expected_reply": "一版按下时不会突然换位置的拖动方案和边界检查结果。",
+          "why_works": "指出发生在刚按下的瞬间，容易找到位置跳变的原因。"
+        }
+      ]
+    },
+    {
+      "id": "cue",
+      "label": "接住有回应",
+      "category": "upgrade",
+      "layer": 4,
+      "plain_explain": "让人看得出是哪一颗改变了分数。接住金苹果时冒出短短的加分提示，碰到刺球时用另一种形状提醒。",
+      "importance": 3,
+      "better_guide": {
+        "score_60": "每次接到东西都闪满屏，下一颗苹果看不见了。",
+        "score_95": "得分提示靠近落点，短暂出现，不盖住下一颗，静音也能辨认。",
+        "check_item": "关掉声音，还能分清刚才是加分还是扣分吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请当我的画面搭档，给[金苹果]设计两种很短的得分提示，别挡住马上落下来的东西。",
+          "expected_reply": "两种标明出现位置和持续时间的提示方案。",
+          "why_works": "先说不能挡住什么，效果就会服从玩法。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我选[接住时飘出分数]，请给红苹果、金苹果和刺球分别做提示，显示这次实际变化的分数。",
+          "expected_reply": "三种对应真实分数变化的局部提示。",
+          "why_works": "显示实际变化，玩家就能看懂为什么低分时扣得少。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "请检查只有[1 分]时碰到刺球的提示，扣到 0 就停。关掉声音、去掉颜色后，也要能从文字看懂结果。",
+          "expected_reply": "低分时只提示实际扣掉的 1 分，加减号和文字也能独立表达结果。",
+          "why_works": "用容易出错的低分情况，检查提示和实际成绩是否一致。"
+        }
+      ]
+    },
+    {
+      "id": "friend",
+      "label": "请朋友试玩",
+      "category": "upgrade",
+      "layer": 4,
+      "plain_explain": "把游戏交给一个没见过它的人，先别教。注意第一下按了哪里、哪一刻停住、结束后有没有自己再来一局。",
+      "importance": 3,
+      "better_guide": {
+        "score_60": "只问好玩吗，收到一句还不错。",
+        "score_95": "知道朋友在哪一步卡住，再改一次，看看相同问题还有没有。",
+        "check_item": "你能指出第一次犹豫发生在画面的哪儿吗？"
+      },
+      "prompts": [
+        {
+          "stage": "starter",
+          "stage_label": "第 1 句 · 先开个头",
+          "message": "请帮我写一句邀请[朋友]试玩的话，别提前透露操作方法，再给我两个边看边记的问题。",
+          "expected_reply": "一句自然的邀请和两个具体的观察点。",
+          "why_works": "少给提示，才知道游戏自己有没有把规则讲清楚。"
+        },
+        {
+          "stage": "advance",
+          "stage_label": "第 2 句 · 接着动手",
+          "message": "我看到朋友[第一次就主动去接紫色刺球]。请给两个可能原因，再给一句不暗示答案的追问。",
+          "expected_reply": "两个待确认的猜想和一个中性的追问。",
+          "why_works": "把看到的动作和猜测分开，能少改错地方。"
+        },
+        {
+          "stage": "polish",
+          "stage_label": "第 3 句 · 再磨一遍",
+          "message": "朋友说[以为刺球是稀有奖励]。请只改刺球的识别提示，保持扣分规则，再写一个下次试玩的观察点。",
+          "expected_reply": "一处有依据的改动，以及验证新玩家能否看懂的方法。",
+          "why_works": "一次只动一件事，才能看清改动有没有用。"
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "game",
+      "target": "trial",
+      "relation": "先玩一局",
+      "strength": 3
+    },
+    {
+      "source": "game",
+      "target": "ideas",
+      "relation": "看看新点子",
+      "strength": 2
+    },
+    {
+      "source": "game",
+      "target": "score",
+      "relation": "拆开看看",
+      "strength": 2
+    },
+    {
+      "source": "game",
+      "target": "loop",
+      "relation": "看懂目标",
+      "strength": 2
+    },
+    {
+      "source": "game",
+      "target": "move",
+      "relation": "上手操作",
+      "strength": 2
+    },
+    {
+      "source": "trial",
+      "target": "loop",
+      "relation": "说清难处",
+      "strength": 2
+    },
+    {
+      "source": "trial",
+      "target": "build",
+      "relation": "保留喜欢的部分",
+      "strength": 3
+    },
+    {
+      "source": "loop",
+      "target": "score",
+      "relation": "决定奖罚",
+      "strength": 2
+    },
+    {
+      "source": "score",
+      "target": "build",
+      "relation": "按规则计分",
+      "strength": 2
+    },
+    {
+      "source": "move",
+      "target": "touch",
+      "relation": "改善手感",
+      "strength": 2
+    },
+    {
+      "source": "ideas",
+      "target": "loop",
+      "relation": "选定规则",
+      "strength": 3
+    },
+    {
+      "source": "loop",
+      "target": "build",
+      "relation": "做成文件",
+      "strength": 3
+    },
+    {
+      "source": "build",
+      "target": "test",
+      "relation": "检查重玩",
+      "strength": 3
+    },
+    {
+      "source": "test",
+      "target": "touch",
+      "relation": "实测拖动",
+      "strength": 1
+    },
+    {
+      "source": "test",
+      "target": "cue",
+      "relation": "核对得分",
+      "strength": 2
+    },
+    {
+      "source": "test",
+      "target": "friend",
+      "relation": "请人试玩",
+      "strength": 3
+    },
+    {
+      "source": "score",
+      "target": "cue",
+      "relation": "显示真实分数",
+      "strength": 2
+    },
+    {
+      "source": "friend",
+      "target": "trial",
+      "relation": "带反馈再试",
+      "strength": 2
+    }
+  ],
+  "journey": [
+    {
+      "step": 1,
+      "node_id": "trial",
+      "goal": "先玩完 45 秒，只记一个最想改的瞬间。"
+    },
+    {
+      "step": 2,
+      "node_id": "loop",
+      "goal": "说清那一刻想做什么，实际又发生了什么。"
+    },
+    {
+      "step": 3,
+      "node_id": "build",
+      "goal": "另存一个只改了这一处的版本。"
+    },
+    {
+      "step": 4,
+      "node_id": "test",
+      "goal": "从开局玩到重开，确认分数和时间都能重新开始。"
+    },
+    {
+      "step": 5,
+      "node_id": "friend",
+      "goal": "让朋友自己摸索一局，再决定要不要继续改。"
+    }
+  ],
+  "failure_boundaries": [
+    {
+      "boundary": "你喜欢轻松接满一篮，还是最后几秒惊险追分，AI 不能替你决定。",
+      "user_action": "新旧版各玩一局，说出你更想再玩哪版，以及让你做出选择的那一刻。"
+    },
+    {
+      "boundary": "电脑上能玩，仍不能保证你的手机浏览器能打开本地文件或顺畅拖动。",
+      "user_action": "在目标设备上实际试一次。遇到问题时，告诉 AI 设备、浏览器和卡住前的最后一步。"
+    },
+    {
+      "boundary": "换一个聊天窗口后，AI 可能看不到你电脑上的游戏和之前改过的内容。",
+      "user_action": "带上你正在玩的那份游戏文件，说明要保留的规则，再发选好的句子。"
+    }
+  ]
+}

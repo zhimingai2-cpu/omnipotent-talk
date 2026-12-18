@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的第一个小游戏 · 智网引路对话网</title>
+<style>
+  :root {
+    --studio-bg: #0e1016;
+    --paper-bg: #f6f3ec;
+    --paper-card: #fffdf9;
+    --paper-ink: #1a1917;
+    --paper-muted: #666057;
+    --paper-border: #e3dcd0;
+    --gold: #f2a93b;
+    --cyan: #35c6b3;
+    --emerald: #34d399;
+    --coral: #df4a32;
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --mono: "Consolas", "SFMono-Regular", monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--sans);
+    background: var(--studio-bg);
+    color: #f3efe8;
+    overflow: hidden;
+  }
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(420px, 540px);
+    height: 100vh;
+    width: 100vw;
+  }
+  .stage-pane {
+    position: relative;
+    background:
+      radial-gradient(circle at 46% 46%, rgba(53, 198, 179, 0.09), transparent 46%),
+      radial-gradient(circle at 60% 58%, rgba(242, 169, 59, 0.08), transparent 52%),
+      #0c0e13;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 18px;
+    background: linear-gradient(180deg, rgba(12, 14, 19, 0.96) 0%, rgba(12, 14, 19, 0.78) 100%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .brand-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .raw-banner {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e9e2d6;
+  }
+  .raw-pill {
+    background: rgba(242, 169, 59, 0.16);
+    border: 1px solid rgba(242, 169, 59, 0.48);
+    color: #ffd07a;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .brand-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .start-cta-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 8px 15px;
+    font-size: 12.5px;
+    font-weight: 800;
+    font-family: inherit;
+    color: #fff;
+    background: linear-gradient(135deg, #df4a32, #f28c28);
+    box-shadow: 0 0 0 0 rgba(223, 74, 50, 0.55);
+    animation: ctaPulse 2.2s infinite;
+    cursor: pointer;
+  }
+  @keyframes ctaPulse {
+    0% { box-shadow: 0 0 0 0 rgba(223, 74, 50, 0.55); }
+    70% { box-shadow: 0 0 0 9px rgba(223, 74, 50, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(223, 74, 50, 0); }
+  }
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: #d6d0c5;
+    font-weight: 600;
+  }
+  .progress-bar {
+    width: 108px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    transition: width 0.25s ease;
+  }
+  .toolbar {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 18px;
+    background: rgba(14, 16, 22, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .pill {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e6dfd5;
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { background: rgba(255, 255, 255, 0.13); }
+  .pill.active {
+    background: #f5f1e8;
+    color: #161513;
+    border-color: #f5f1e8;
+    font-weight: 700;
+  }
+  .pill.warn {
+    border-color: rgba(223, 74, 50, 0.65);
+    color: #ff9c8c;
+  }
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+  canvas#neuralCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  canvas#neuralCanvas.dragging { cursor: grabbing; }
+  .legend-bar {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgba(14, 16, 22, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: #d7d0c6;
+    pointer-events: none;
+  }
+  .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .hint-chip {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    z-index: 3;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(14, 16, 22, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 11.5px;
+    color: #b4ada2;
+    pointer-events: none;
+  }
+  .drawer-pane {
+    background: var(--paper-bg);
+    color: var(--paper-ink);
+    border-left: 1px solid var(--paper-border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .drawer-head {
+    padding: 13px 20px;
+    border-bottom: 1px solid var(--paper-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: #fcfaf5;
+  }
+  .drawer-tabs { display: flex; gap: 6px; }
+  .tab-btn {
+    border: 1px solid var(--paper-border);
+    background: transparent;
+    color: var(--paper-muted);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.active {
+    background: var(--paper-ink);
+    color: #fffdf8;
+    border-color: var(--paper-ink);
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 20px 28px;
+  }
+  .card {
+    background: var(--paper-card);
+    border: 1px solid var(--paper-border);
+    border-radius: 14px;
+    padding: 15px 16px;
+    margin-bottom: 13px;
+    box-shadow: 0 4px 16px rgba(28, 27, 25, 0.04);
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .badge-core { background: #fef3dc; color: #9c5b00; }
+  .badge-foundation { background: #e0f5f2; color: #0e6f62; }
+  .badge-action { background: #e1f8ee; color: #0f6f46; }
+  .badge-upgrade { background: #fde8e4; color: #aa2714; }
+  .node-title {
+    margin: 8px 0 6px;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  .plain-text {
+    font-size: 14px;
+    line-height: 1.62;
+    color: #2f2c27;
+    margin: 0;
+  }
+  .jargon-box {
+    margin-top: 9px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #f2ede3;
+    border-left: 3px solid var(--gold);
+    font-size: 13px;
+    color: #464037;
+  }
+  .section-label {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #3f3a33;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .chat-card {
+    border: 1.5px solid #e5ddd0;
+    border-radius: 13px;
+    padding: 12px 13px;
+    margin-bottom: 11px;
+    background: #fffcf7;
+  }
+  .chat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .stage-tag {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--coral);
+  }
+  .copy-btn {
+    border: none;
+    background: var(--paper-ink);
+    color: #fffdf8;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .copy-btn:hover { background: #36322d; }
+  .copy-btn.copied { background: #147d53; }
+  .bubble-user {
+    background: #1c1e26;
+    color: #f8f5ee;
+    padding: 11px 13px;
+    border-radius: 12px 12px 4px 12px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .bubble-user-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: #f5b95b;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .slot {
+    background: #df4a32;
+    color: #ffffff;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .bubble-ai {
+    margin-top: 8px;
+    background: #efebe2;
+    color: #3a362f;
+    padding: 8px 11px;
+    border-radius: 4px 12px 12px 12px;
+    font-size: 12.5px;
+    line-height: 1.52;
+  }
+  .why-line {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--paper-muted);
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .cmp-box {
+    border-radius: 10px;
+    padding: 10px 11px;
+    font-size: 13px;
+    line-height: 1.52;
+  }
+  .cmp-60 {
+    background: #f5f2eb;
+    border: 1px solid #dfd9cc;
+    color: #5b554c;
+  }
+  .cmp-95 {
+    background: #eefaf4;
+    border: 1px solid #a9dfc2;
+    color: #134a31;
+  }
+  .cmp-head {
+    font-size: 11px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .check-line {
+    margin-top: 9px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: #fff7f4;
+    border: 1px dashed #e69d8e;
+    font-size: 12.5px;
+    color: #7d2517;
+  }
+  .action-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .light-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    background: linear-gradient(135deg, #df4a32, #f28c28);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(223, 74, 50, 0.24);
+  }
+  .light-btn.lit {
+    background: #177f54;
+    box-shadow: 0 4px 12px rgba(23, 127, 84, 0.2);
+  }
+  .next-btn {
+    border: 1px solid var(--paper-border);
+    background: #fff;
+    color: var(--paper-ink);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .rel-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .rel-chip {
+    border: 1px solid var(--paper-border);
+    background: #f9f6ef;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    color: #2f2c27;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .rel-chip:hover { border-color: var(--coral); color: var(--coral); }
+  .opener-card {
+    border: 1px solid var(--paper-border);
+    border-radius: 12px;
+    padding: 12px 13px;
+    background: #fff;
+    margin-bottom: 10px;
+  }
+  .journey-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--paper-border);
+    background: #fff;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .journey-item:hover { border-color: var(--gold); }
+  .journey-item.done { background: #eef9f2; border-color: #a9dfc2; }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--paper-ink);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .journey-item.done .step-num { background: #147d53; }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(10, 11, 16, 0.74);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(640px, 96vw);
+    max-height: 84vh;
+    overflow-y: auto;
+    background: var(--paper-card);
+    color: var(--paper-ink);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 62px;
+    transform: translateX(-50%) translateY(14px);
+    background: #177f54;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    z-index: 50;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  @media (max-width: 960px) {
+    .app-shell { grid-template-columns: 1fr; grid-template-rows: 48vh 52vh; }
+    .drawer-pane { height: 52vh; border-left: none; border-top: 1px solid var(--paper-border); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <section class="stage-pane">
+    <div class="topbar">
+      <div class="brand-wrap">
+        <div class="raw-banner">
+          <span>你的原话：</span>
+          <span class="raw-pill" id="rawBannerText">“...”</span>
+          <span id="expandStats" style="color:#a7d8cf;"></span>
+        </div>
+        <span class="brand-title" id="mainTitle">加载中...</span>
+      </div>
+      <div class="top-actions">
+        <button class="start-cta-btn" id="btnJumpFirst">▶ 不知道点哪？从第 1 句开始</button>
+        <div class="progress-wrap">
+          <span id="progressText">已点亮 0 / 0</span>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="pill active" data-filter="all">全部节点</button>
+      <button class="pill" data-filter="foundation">先懂人话</button>
+      <button class="pill" data-filter="action">推进步骤</button>
+      <button class="pill" data-filter="upgrade">做得更好</button>
+      <button class="pill active" id="btnPulsePath">推荐对话线</button>
+      <button class="pill" id="btnResetView">重置视角</button>
+      <button class="pill warn" id="btnBoundary">⚠ 失败边界</button>
+    </div>
+    <div class="canvas-wrap">
+      <canvas id="neuralCanvas"></canvas>
+      <div class="legend-bar">
+        <span class="legend-item"><i class="dot" style="background:#f2a93b"></i>原话锚点</span>
+        <span class="legend-item"><i class="dot" style="background:#35c6b3"></i>先懂人话</span>
+        <span class="legend-item"><i class="dot" style="background:#34d399"></i>推进步骤</span>
+        <span class="legend-item"><i class="dot" style="background:#df4a32"></i>做得更好</span>
+      </div>
+      <div class="hint-chip">点击任意神经元直接抄话术 · 拖拽可调整布局</div>
+    </div>
+  </section>
+
+  <aside class="drawer-pane">
+    <div class="drawer-head">
+      <div class="drawer-tabs">
+        <button class="tab-btn active" id="tabNode">💬 这一步怎么跟 AI 聊</button>
+        <button class="tab-btn" id="tabOverview">🧭 3 个破冰入口</button>
+      </div>
+      <span id="nextRecommendHint" style="font-size:12px;color:#857d72;font-weight:700;"></span>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <h2 id="modalTitle" style="margin:0;font-size:18px;"></h2>
+      <button class="pill" style="color:#1c1b19;border-color:#d8d1c4;" id="modalClose">关闭</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">✓ 已复制！直接粘贴发给 AI 即可</div>
+
+<script id="networkData" type="application/json">{"meta": {"title": "我的第一个小游戏", "subtitle": "从《刺猬的苹果雨》开始。先玩 45 秒，再挑一处你最想改的地方。", "domain": "小游戏制作", "target_user": "想亲手做出一款能玩的小游戏、还不知道怎么开口的人", "summary_4lines": ["用方向键或左右拖动，让刺猬去接苹果。", "红苹果加 1 分，金苹果加 5 分，紫色刺球扣 3 分，最低 0 分。", "先玩一局，记住哪一刻最开心，哪一刻最着急。", "选一句发给 AI。方括号内已有示例，换成你的真实感受就好。"]}, "anchor": {"raw_input": "我要做一个小游戏", "real_goal": "先玩完一局，再亲手决定改哪条规则，做出一版自己愿意再玩的小游戏。", "first_step_hint": "打开《刺猬的苹果雨》玩一局，把括号里的感受换成自己的。", "first_prompt_copy": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。"}, "conversation_openers": [{"label": "先玩再改", "fit_for": "想让这一局的节奏更合自己心意", "first_message": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。", "target_node_id": "trial"}, {"label": "换个玩法", "fit_for": "想从三个小点子里挑一个做出来", "first_message": "我想换个玩法。请给我 3 个用[一只手]就能玩的小游戏点子，每个用一句话讲清怎么玩。", "target_node_id": "ideas"}, {"label": "边做边学", "fit_for": "想知道苹果碰到刺猬时，分数为什么会变", "first_message": "请用[接住一颗红苹果]做例子，带我看懂《刺猬的苹果雨》怎么判断接住、怎么加分。", "target_node_id": "score"}], "nodes": [{"id": "game", "label": "我要做一个小游戏", "category": "core", "layer": 1, "plain_explain": "你已经有了一局 45 秒的接苹果游戏。喜欢这个点子就从试玩开始，想做别的就点「换个玩法」，想拆开看就点「怎么算分」。", "importance": 5}, {"id": "loop", "label": "一局怎么玩", "category": "foundation", "layer": 2, "plain_explain": "像在树下拿篮子接果子，每次都要看清掉下来的是什么，再决定往哪边跑。45 秒内，你会反复做这个小选择。", "importance": 4, "better_guide": {"score_60": "只说主角是只可爱的刺猬。", "score_95": "两句话就能讲清往哪动、该接什么、什么时候结算。", "check_item": "朋友能说出看到紫色刺球该往哪儿走吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当我的试玩搭档，把[刺猬接苹果]讲给第一次玩的人听。只讲手怎么动、目标是什么。", "expected_reply": "一段可以直接放在开始按钮旁的玩法说明。", "why_works": "先说手要做什么，玩家才能马上试。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "假设[金苹果和刺球同时落下]，请用三句话演一遍玩家会怎么选，每种选择可能赚几分。", "expected_reply": "一段有得分也有风险的具体小场景。", "why_works": "把规则放进一次选择里，就能看出哪里有趣。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "开场只留[两行字]，让人知道该接什么、该躲什么和一局多久，把详细分值留给图例。", "expected_reply": "一版可以贴进游戏的两行说明和一份分值图例。", "why_works": "把马上要做的事放前面，数字也有地方查。"}], "jargon_buster": "核心玩法 → 玩家一遍遍愿意做的那件事。"}, {"id": "score", "label": "怎么算分", "category": "foundation", "layer": 2, "plain_explain": "像收银员扫条码，苹果进了接取范围才记账，每颗只扫一次。红苹果加 1 分，金苹果加 5 分，紫色刺球扣 3 分，最低 0 分。", "importance": 5, "better_guide": {"score_60": "只告诉你接苹果会加分。", "score_95": "能指出哪里判断接住、哪里改分数，以及同一颗为什么只算一次。", "check_item": "从 0 分依次接到刺球、红苹果、金苹果，结果是 0、1、6 吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请用[接住一颗红苹果]做例子，带我看懂《刺猬的苹果雨》怎么判断接住、怎么加分。", "expected_reply": "一段按苹果落下、接住、记一次分的顺序写的说明。", "why_works": "跟着一颗苹果走，容易把画面和代码对起来。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "请看我这份[游戏文件]，找出判断接住和改变分数的原句，每句旁边写一句我看得懂的解释。", "expected_reply": "你能在自己文件里搜到的几行代码和逐句批注。", "why_works": "对照手里的版本，学完就能找到改分的位置。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "我现在只有[1 分]，碰到刺球后又接到一颗金苹果，最后几分？再教我查同一颗苹果会不会算两次。", "expected_reply": "分数会先到 0 再到 5，你也会知道在哪一处检查重复计分。", "why_works": "从低分开始，能同时检验扣分下限和下一次加分。"}], "jargon_buster": "碰撞检测 → 游戏每一刻都在看，掉下来的东西有没有碰到能接住它的地方。"}, {"id": "move", "label": "怎么控制", "category": "foundation", "layer": 2, "plain_explain": "就像移动桌上的杯垫，手往左它就往左，到了桌沿便停住。手指拖动和按方向键，都要能带刺猬走到画面两边。", "importance": 4, "better_guide": {"score_60": "只讲支持键盘和手机。", "score_95": "按下、松开、快速换向和拖出边界都有明确结果。", "check_item": "先往右走，突然松开再往左，刺猬会听话吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当我的游戏搭档，用[电脑方向键]举例，告诉我按一下、按住、松开分别应该看到什么。", "expected_reply": "三种手上动作和对应的屏幕变化。", "why_works": "把每个动作说清楚，出问题时更容易讲给别人听。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我还想用[手指拖动]。请画一张文字小图，标出手指放在哪儿能看清刺猬和快落地的苹果。", "expected_reply": "一张标有操作区、刺猬和落点的简图。", "why_works": "先考虑手会挡住哪里，再决定拖动方式。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "我遇到[手指滑出画面再松开]的情况，帮我检查这时会不会一直跑，再列两步让我复测。", "expected_reply": "一处具体检查位置和两步重现办法。", "why_works": "真实的意外操作比笼统问顺不顺更好验证。"}], "jargon_buster": "输入处理 → 把按键、拖动和松手变成刺猬的动作。"}, {"id": "trial", "label": "先玩再改", "category": "action", "layer": 3, "plain_explain": "先玩一局，记下从哪一刻开始跟不上。第二局只改一个地方，才能分清究竟是什么让你玩得更顺。", "importance": 5, "better_guide": {"score_60": "说太难了，结果速度、得分和时长一起变。", "score_95": "留下原版，只改一处，再用同样的操作对比两局。", "check_item": "能一句话说出新旧两版哪里不同吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "我玩了《刺猬的苹果雨》，觉得[后半段太快]。请只调掉落速度，给我一版对比试玩。", "expected_reply": "一份保留原版、只调整下落速度的试玩版和改动说明。", "why_works": "把感受和想改的地方一起说，对比时就知道该看什么。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "新旧两版我各玩了一局，最明显的区别是[最后十秒终于能追上]。帮我列一张再玩一局时能顺手记的小表。", "expected_reply": "一张只记版本、分数和最难那一刻的小表。", "why_works": "分数受运气影响，记下具体时刻更能说明手感。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "我喜欢[新版的结尾]。请保留这个节奏，开头按原版来，检查前后衔接时苹果会不会突然加速。", "expected_reply": "一版前后变化平顺的游戏，以及验证速度变化的办法。", "why_works": "具体说清喜欢哪一段，可以保住已经好玩的部分。"}]}, {"id": "ideas", "label": "换个玩法", "category": "action", "layer": 3, "plain_explain": "先挑一个你想重复做的动作，比如点一下让青蛙跳，或按住让小船靠岸。选定动作后再加角色和场景。", "importance": 4, "better_guide": {"score_60": "三个点子都换了主角，手上的动作却一样。", "score_95": "三种点子分别靠点按、按住或拖动，玩起来有明显区别。", "check_item": "不用说主角名字，你能演出三种不同的手势吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "我想换个玩法。请给我 3 个用[一只手]就能玩的小游戏点子，每个用一句话讲清怎么玩。", "expected_reply": "三个简短点子，每个都有一个动作和一个目标。", "why_works": "限制为单手操作，第一版更容易做完。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我选[第 2 个点子]。请演一遍从开始到结束的过程，写出第一秒做什么、成功和失误各会怎样。", "expected_reply": "一段能在脑中试玩的短剧本。", "why_works": "演一遍实际过程，可以发现缺少的规则。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "把它缩成[一屏]能玩的版本，只留一个主要动作，写清结束条件，并告诉我第一版可以先省掉什么。", "expected_reply": "一份很短的制作清单，区分必做和可晚点做的内容。", "why_works": "给第一版划出终点，更容易早点玩上。"}]}, {"id": "build", "label": "做出新版", "category": "action", "layer": 3, "plain_explain": "说清要留下什么、只改什么、最后拿到什么。旧版单独留着，试过新游戏再决定喜欢哪一份。", "importance": 5, "better_guide": {"score_60": "得到几段零散代码，还要自己猜应该贴到哪里。", "score_95": "拿到一份独立的游戏文件，打开就能开始，结束还能再玩。", "check_item": "关掉网络再打开新版，能进入游戏吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当我的制作搭档，把[刚才定好的玩法]写成一张小清单，只列操作、得分、结束和再来一局。", "expected_reply": "一张能逐条对照的四项清单。", "why_works": "先确认这一局怎么结束，就不会只做出能动的开头。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "照这张清单做成[小游戏试玩版.html]，画面和声音都放进这一个文件，电脑上双击就能玩，保留原文件。", "expected_reply": "一个能独立打开的小游戏文件，或可完整保存的文件内容。", "why_works": "把交付方式说清楚，拿到后就知道怎么打开。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "请用[断网后重新打开]的方式验一遍，从开始玩到结算再重开。没实际测过的地方单独列出来。", "expected_reply": "一份实际完成的检查记录和仍需上手试的项目。", "why_works": "重新打开能查出是否有东西仍依赖网络。"}]}, {"id": "test", "label": "再玩一局", "category": "action", "layer": 3, "plain_explain": "第一局能跑完，再检查第二局。看看时间、分数和画面里的东西有没有从头来，结束后还能不能意外得分。", "importance": 5, "better_guide": {"score_60": "看见开始画面就说游戏做好了。", "score_95": "玩到结束再按重玩，确认本局分数清零、时间恢复、旧物品消失。", "check_item": "重玩后第一颗苹果还没落下时，是 0 分和新的倒计时吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当第一次玩的朋友，替[刺猬的苹果雨]列一份开局、得分、结束、重玩四步检查单，每步只写该看到什么。", "expected_reply": "一份可以边玩边打勾的简短清单。", "why_works": "用肉眼能看到的结果做检查，初学者也能判断。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我看到[结算后分数还在变]。请告诉我最短的重现步骤，先查清发生原因，再只修这个问题。", "expected_reply": "一条复现路线、可核对的原因和针对这个问题的修正。", "why_works": "说出发生的时机，能把排查范围缩小到结算前后。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "修完后请连续重玩[两次]，分别记下每次开始的分数和剩余时间。不能实际操作就给我一张空表。", "expected_reply": "两次重玩的实测结果，或一张可自己填写的验收表。", "why_works": "重复操作容易暴露上局留下来的东西。"}]}, {"id": "touch", "label": "拖动更顺手", "category": "upgrade", "layer": 4, "plain_explain": "先把最不舒服的一次拖动说清楚。是手挡住刺猬、松手后还在滑，还是靠近边缘就碰不到苹果？这三件事要分开试。", "importance": 4, "better_guide": {"score_60": "只把角色放大，手指仍挡住落点。", "score_95": "从画面下方也能拖动，左右移动时看得清角色，松手后不会误跑。", "check_item": "单手从最左拖到最右，角色有没有突然跳走？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当我的手机试玩搭档，我用[右手拇指]经常挡住刺猬。先给两个不用加按钮的办法。", "expected_reply": "两种可以单手试的拖动方式，以及各自的好处。", "why_works": "说明哪只手在挡画面，比要求界面更好看具体。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我选[手指放在刺猬下方也能拖]，帮我做一个试玩版，保留电脑方向键的操作。", "expected_reply": "一份触摸操作改善、键盘仍能使用的版本。", "why_works": "说清旧操作也要保留，可以继续用电脑对照。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "我在[小屏手机]上试时，手指刚碰屏幕刺猬就跳了一段。请让它从原地跟着手指移动，再测两边的边界。", "expected_reply": "一版按下时不会突然换位置的拖动方案和边界检查结果。", "why_works": "指出发生在刚按下的瞬间，容易找到位置跳变的原因。"}]}, {"id": "cue", "label": "接住有回应", "category": "upgrade", "layer": 4, "plain_explain": "让人看得出是哪一颗改变了分数。接住金苹果时冒出短短的加分提示，碰到刺球时用另一种形状提醒。", "importance": 3, "better_guide": {"score_60": "每次接到东西都闪满屏，下一颗苹果看不见了。", "score_95": "得分提示靠近落点，短暂出现，不盖住下一颗，静音也能辨认。", "check_item": "关掉声音，还能分清刚才是加分还是扣分吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请当我的画面搭档，给[金苹果]设计两种很短的得分提示，别挡住马上落下来的东西。", "expected_reply": "两种标明出现位置和持续时间的提示方案。", "why_works": "先说不能挡住什么，效果就会服从玩法。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我选[接住时飘出分数]，请给红苹果、金苹果和刺球分别做提示，显示这次实际变化的分数。", "expected_reply": "三种对应真实分数变化的局部提示。", "why_works": "显示实际变化，玩家就能看懂为什么低分时扣得少。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "请检查只有[1 分]时碰到刺球的提示，扣到 0 就停。关掉声音、去掉颜色后，也要能从文字看懂结果。", "expected_reply": "低分时只提示实际扣掉的 1 分，加减号和文字也能独立表达结果。", "why_works": "用容易出错的低分情况，检查提示和实际成绩是否一致。"}]}, {"id": "friend", "label": "请朋友试玩", "category": "upgrade", "layer": 4, "plain_explain": "把游戏交给一个没见过它的人，先别教。注意第一下按了哪里、哪一刻停住、结束后有没有自己再来一局。", "importance": 3, "better_guide": {"score_60": "只问好玩吗，收到一句还不错。", "score_95": "知道朋友在哪一步卡住，再改一次，看看相同问题还有没有。", "check_item": "你能指出第一次犹豫发生在画面的哪儿吗？"}, "prompts": [{"stage": "starter", "stage_label": "第 1 句 · 先开个头", "message": "请帮我写一句邀请[朋友]试玩的话，别提前透露操作方法，再给我两个边看边记的问题。", "expected_reply": "一句自然的邀请和两个具体的观察点。", "why_works": "少给提示，才知道游戏自己有没有把规则讲清楚。"}, {"stage": "advance", "stage_label": "第 2 句 · 接着动手", "message": "我看到朋友[第一次就主动去接紫色刺球]。请给两个可能原因，再给一句不暗示答案的追问。", "expected_reply": "两个待确认的猜想和一个中性的追问。", "why_works": "把看到的动作和猜测分开，能少改错地方。"}, {"stage": "polish", "stage_label": "第 3 句 · 再磨一遍", "message": "朋友说[以为刺球是稀有奖励]。请只改刺球的识别提示，保持扣分规则，再写一个下次试玩的观察点。", "expected_reply": "一处有依据的改动，以及验证新玩家能否看懂的方法。", "why_works": "一次只动一件事，才能看清改动有没有用。"}]}], "edges": [{"source": "game", "target": "trial", "relation": "先玩一局", "strength": 3}, {"source": "game", "target": "ideas", "relation": "看看新点子", "strength": 2}, {"source": "game", "target": "score", "relation": "拆开看看", "strength": 2}, {"source": "game", "target": "loop", "relation": "看懂目标", "strength": 2}, {"source": "game", "target": "move", "relation": "上手操作", "strength": 2}, {"source": "trial", "target": "loop", "relation": "说清难处", "strength": 2}, {"source": "trial", "target": "build", "relation": "保留喜欢的部分", "strength": 3}, {"source": "loop", "target": "score", "relation": "决定奖罚", "strength": 2}, {"source": "score", "target": "build", "relation": "按规则计分", "strength": 2}, {"source": "move", "target": "touch", "relation": "改善手感", "strength": 2}, {"source": "ideas", "target": "loop", "relation": "选定规则", "strength": 3}, {"source": "loop", "target": "build", "relation": "做成文件", "strength": 3}, {"source": "build", "target": "test", "relation": "检查重玩", "strength": 3}, {"source": "test", "target": "touch", "relation": "实测拖动", "strength": 1}, {"source": "test", "target": "cue", "relation": "核对得分", "strength": 2}, {"source": "test", "target": "friend", "relation": "请人试玩", "strength": 3}, {"source": "score", "target": "cue", "relation": "显示真实分数", "strength": 2}, {"source": "friend", "target": "trial", "relation": "带反馈再试", "strength": 2}], "journey": [{"step": 1, "node_id": "trial", "goal": "先玩完 45 秒，只记一个最想改的瞬间。"}, {"step": 2, "node_id": "loop", "goal": "说清那一刻想做什么，实际又发生了什么。"}, {"step": 3, "node_id": "build", "goal": "另存一个只改了这一处的版本。"}, {"step": 4, "node_id": "test", "goal": "从开局玩到重开，确认分数和时间都能重新开始。"}, {"step": 5, "node_id": "friend", "goal": "让朋友自己摸索一局，再决定要不要继续改。"}], "failure_boundaries": [{"boundary": "你喜欢轻松接满一篮，还是最后几秒惊险追分，AI 不能替你决定。", "user_action": "新旧版各玩一局，说出你更想再玩哪版，以及让你做出选择的那一刻。"}, {"boundary": "电脑上能玩，仍不能保证你的手机浏览器能打开本地文件或顺畅拖动。", "user_action": "在目标设备上实际试一次。遇到问题时，告诉 AI 设备、浏览器和卡住前的最后一步。"}, {"boundary": "换一个聊天窗口后，AI 可能看不到你电脑上的游戏和之前改过的内容。", "user_action": "带上你正在玩的那份游戏文件，说明要保留的规则，再发选好的句子。"}]}</script>
+<script>
+(() => {
+  const DATA = JSON.parse(document.getElementById("networkData").textContent);
+  const CAT_META = {
+    core:       { name: "原话锚点", color: "#f2a93b", glow: "rgba(242,169,59,0.48)", badge: "badge-core" },
+    foundation: { name: "先懂人话", color: "#35c6b3", glow: "rgba(53,198,179,0.45)", badge: "badge-foundation" },
+    action:     { name: "推进步骤", color: "#34d399", glow: "rgba(52,211,153,0.45)", badge: "badge-action" },
+    upgrade:    { name: "做得更好", color: "#df4a32", glow: "rgba(223,74,50,0.5)", badge: "badge-upgrade" }
+  };
+  const STORAGE_KEY = "ai_synapse_v2_lit_" + encodeURIComponent(DATA.meta.title);
+
+  let litIds = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if (Array.isArray(saved)) litIds = new Set(saved);
+  } catch (_) {}
+
+  const nodesById = new Map();
+  const simNodes = DATA.nodes.map((n, idx) => {
+    const item = { ...n, idx, x: 0, y: 0, vx: 0, vy: 0, r: n.category === "core" ? 31 : 19 + (n.importance || 3) * 1.9 };
+    nodesById.set(n.id, item);
+    return item;
+  });
+
+  const totalPrompts = DATA.nodes.reduce((acc, n) => acc + (n.prompts ? n.prompts.length : 0), 0);
+  const rawStr = DATA.anchor.raw_input || "";
+  document.getElementById("rawBannerText").textContent = `“${rawStr}”（${rawStr.length} 字）`;
+  document.getElementById("expandStats").textContent = `→ 已展开 ${DATA.nodes.length} 颗神经元 · ${totalPrompts} 句现成对话`;
+  document.getElementById("mainTitle").textContent = DATA.meta.title;
+
+  const byCat = { core: [], foundation: [], action: [], upgrade: [] };
+  simNodes.forEach(n => (byCat[n.category] || byCat.action).push(n));
+  function placeRing(arr, radius, offsetAngle) {
+    arr.forEach((n, i) => {
+      const a = offsetAngle + (Math.PI * 2 * i) / Math.max(1, arr.length);
+      n.x = Math.cos(a) * radius;
+      n.y = Math.sin(a) * radius;
+    });
+  }
+  placeRing(byCat.core, 0, 0);
+  placeRing(byCat.foundation, 145, -Math.PI / 2);
+  placeRing(byCat.action, 255, -Math.PI / 3);
+  placeRing(byCat.upgrade, 355, -Math.PI / 5);
+
+  const simEdges = DATA.edges.map((e, idx) => ({
+    ...e,
+    idx,
+    s: nodesById.get(e.source),
+    t: nodesById.get(e.target),
+    curveOffset: ((idx % 2 === 0 ? 1 : -1) * (18 + (idx % 3) * 9))
+  })).filter(e => e.s && e.t);
+
+  const journeyPairs = new Set();
+  for (let i = 0; i < DATA.journey.length - 1; i++) {
+    const a = DATA.journey[i].node_id;
+    const b = DATA.journey[i + 1].node_id;
+    journeyPairs.add(a + "->" + b);
+    journeyPairs.add(b + "->" + a);
+  }
+
+  let selectedId = DATA.journey[0] ? DATA.journey[0].node_id : simNodes[0].id;
+  let hoverId = null;
+  let filterCat = "all";
+  let showPulsePath = true;
+  let activeTab = "node";
+  let cam = { x: 0, y: 0, zoom: 0.92 };
+  let ripples = [];
+  let dragNode = null;
+  let isPanning = false;
+  let panStart = { x: 0, y: 0, cx: 0, cy: 0 };
+
+  const canvas = document.getElementById("neuralCanvas");
+  const ctx = canvas.getContext("2d");
+  const drawerBody = document.getElementById("drawerBody");
+  const toastEl = document.getElementById("toast");
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+  }
+
+  function copyText(text, btn) {
+    const done = () => {
+      if (btn) {
+        const old = btn.textContent;
+        btn.textContent = "✓ 已复制，去粘贴发给 AI";
+        btn.classList.add("copied");
+        setTimeout(() => { btn.textContent = old; btn.classList.remove("copied"); }, 1800);
+      }
+      showToast("✓ 已复制！直接粘贴发给你的 AI 就能继续聊");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+    } else {
+      fallbackCopy(text, done);
+    }
+  }
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (_) {}
+    document.body.removeChild(ta);
+    cb();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  function highlightSlots(s) {
+    return escapeHtml(s).replace(/(\[[^\[\]]+\])/g, '<span class="slot">$1</span>');
+  }
+
+  function getNextUnlitId() {
+    for (const step of DATA.journey) {
+      if (!litIds.has(step.node_id)) return step.node_id;
+    }
+    for (const n of simNodes) {
+      if (!litIds.has(n.id)) return n.id;
+    }
+    return null;
+  }
+
+  function updateProgress() {
+    const total = simNodes.length;
+    const done = litIds.size;
+    document.getElementById("progressText").textContent = `已点亮 ${done}/${total}`;
+    document.getElementById("progressFill").style.width = `${Math.round((done / Math.max(1, total)) * 100)}%`;
+    const nxt = getNextUnlitId();
+    const hintEl = document.getElementById("nextRecommendHint");
+    if (nxt && nodesById.has(nxt)) {
+      hintEl.textContent = `推荐下一颗：${nodesById.get(nxt).label}`;
+    } else {
+      hintEl.textContent = "🎉 全部神经元已点亮";
+    }
+  }
+
+  function toggleLit(id) {
+    const n = nodesById.get(id);
+    if (!n) return;
+    if (litIds.has(id)) {
+      litIds.delete(id);
+    } else {
+      litIds.add(id);
+      ripples.push({ x: n.x, y: n.y, r: n.r, maxR: 138, alpha: 1, color: CAT_META[n.category].color });
+      simEdges.forEach(e => {
+        if (e.s.id === id || e.t.id === id) {
+          const other = e.s.id === id ? e.t : e.s;
+          ripples.push({ x: other.x, y: other.y, r: other.r, maxR: 64, alpha: 0.7, color: "#f2a93b" });
+        }
+      });
+    }
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...litIds])); } catch (_) {}
+    updateProgress();
+    renderDrawer();
+  }
+
+  function renderDrawer() {
+    if (activeTab === "overview") {
+      const openersHtml = (DATA.conversation_openers || []).map((op, idx) => `
+        <div class="opener-card">
+          <div class="chat-top">
+            <span class="stage-tag">方向 ${idx + 1} · ${escapeHtml(op.label)}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="rel-chip" data-jump="${escapeHtml(op.target_node_id)}">看这颗神经元 →</button>
+              <button class="copy-btn" data-opener-idx="${idx}">复制第 1 句</button>
+            </div>
+          </div>
+          <p class="plain-text" style="font-size:12.5px;color:#5c564d;margin-bottom:8px;">适合：${escapeHtml(op.fit_for)}</p>
+          <div class="bubble-user"><span class="bubble-user-label">你先发这一句给 AI（改红底括号就行）</span>${highlightSlots(op.first_message)}</div>
+        </div>`).join("");
+
+      const stepsHtml = DATA.journey.map(st => {
+        const node = nodesById.get(st.node_id);
+        const done = litIds.has(st.node_id);
+        return `
+          <div class="journey-item ${done ? "done" : ""}" data-jump="${st.node_id}">
+            <span class="step-num">${done ? "✓" : st.step}</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:800;color:#1c1b19;">${escapeHtml(node ? node.label : st.node_id)}</div>
+              <div style="font-size:12.5px;color:#5c564d;margin-top:2px;">${escapeHtml(st.goal)}</div>
+            </div>
+          </div>`;
+      }).join("");
+
+      drawerBody.innerHTML = `
+        <div class="card">
+          <div class="section-label"><span>3 个马上能开的头（选一个直接复制第 1 句）</span></div>
+          ${openersHtml}
+        </div>
+        <div class="card">
+          <div class="section-label"><span>推荐聊天路线（点击跳到对应神经元）</span></div>
+          ${stepsHtml}
+        </div>`;
+
+      drawerBody.querySelectorAll("[data-opener-idx]").forEach(btn => {
+        const idx = Number(btn.getAttribute("data-opener-idx"));
+        btn.addEventListener("click", () => copyText(DATA.conversation_openers[idx].first_message, btn));
+      });
+      drawerBody.querySelectorAll("[data-jump]").forEach(el => {
+        el.addEventListener("click", () => selectNode(el.getAttribute("data-jump")));
+      });
+      return;
+    }
+
+    const node = nodesById.get(selectedId) || simNodes[0];
+    const cm = CAT_META[node.category] || CAT_META.action;
+    const isLit = litIds.has(node.id);
+    const nextId = getNextUnlitId();
+    const related = simEdges
+      .filter(e => e.s.id === node.id || e.t.id === node.id)
+      .map(e => {
+        const other = e.s.id === node.id ? e.t : e.s;
+        return { id: other.id, label: other.label, relation: e.relation };
+      });
+
+    const prompts = node.prompts && node.prompts.length ? node.prompts : [{
+      stage_label: "第 1 句 · 破冰开场",
+      message: DATA.anchor.first_prompt_copy,
+      expected_reply: "AI 会用最通俗的话把你的模糊想法拆成两三个清晰选择。",
+      why_works: DATA.anchor.first_step_hint
+    }];
+
+    const promptsHtml = `
+      <div class="card" style="border-color:#e4c9a8;background:#fffefb;">
+        <div class="section-label"><span>💬 照着这样跟 AI 聊（改红底括号，点一键复制）</span></div>
+        ${prompts.map((p, i) => `
+          <div class="chat-card">
+            <div class="chat-top">
+              <span class="stage-tag">${escapeHtml(p.stage_label)}</span>
+              <button class="copy-btn" data-copy-idx="${i}">一键复制发给 AI</button>
+            </div>
+            <div class="bubble-user"><span class="bubble-user-label">你发给 AI</span>${highlightSlots(p.message)}</div>
+            ${p.expected_reply ? `<div class="bubble-ai"><b>↳ AI 大概会回你：</b>${escapeHtml(p.expected_reply)}</div>` : ""}
+            <div class="why-line">💡 <b>为什么有效：</b>${escapeHtml(p.why_works)}</div>
+          </div>`).join("")}
+      </div>`;
+
+    const guideHtml = node.better_guide ? `
+      <div class="card">
+        <div class="section-label"><span>为什么这样聊能从 60 分做到 95 分</span></div>
+        <div class="compare-grid">
+          <div class="cmp-box cmp-60"><span class="cmp-head">随便问 · 60 分</span>${escapeHtml(node.better_guide.score_60)}</div>
+          <div class="cmp-box cmp-95"><span class="cmp-head">按对话聊 · 95 分</span>${escapeHtml(node.better_guide.score_95)}</div>
+        </div>
+        <div class="check-line"><b>10 秒自查：</b>${escapeHtml(node.better_guide.check_item)}</div>
+      </div>` : "";
+
+    drawerBody.innerHTML = `
+      <div class="card">
+        <span class="badge ${cm.badge}">${cm.name} · 第 ${node.layer || 1} 圈</span>
+        <h2 class="node-title">${escapeHtml(node.label)}</h2>
+        <p class="plain-text">${escapeHtml(node.plain_explain)}</p>
+        ${node.jargon_buster ? `<div class="jargon-box"><b>划掉黑话：</b>${escapeHtml(node.jargon_buster)}</div>` : ""}
+        <div class="action-row">
+          <button class="light-btn ${isLit ? "lit" : ""}" id="btnToggleLit">${isLit ? "✓ 已聊通点亮（点击取消）" : "⚡ 聊完这步，点亮神经元"}</button>
+          ${nextId && nextId !== node.id ? `<button class="next-btn" id="btnNextNode">下一颗：${escapeHtml(nodesById.get(nextId).label)} →</button>` : ""}
+        </div>
+      </div>
+      ${promptsHtml}
+      ${guideHtml}
+      <div class="card">
+        <div class="section-label"><span>顺藤摸瓜下一颗神经元</span></div>
+        <div class="rel-chips">
+          ${related.map(r => `<button class="rel-chip" data-jump="${r.id}">${escapeHtml(r.relation)} → <b>${escapeHtml(r.label)}</b></button>`).join("")}
+        </div>
+      </div>`;
+
+    drawerBody.querySelectorAll("[data-copy-idx]").forEach(btn => {
+      const idx = Number(btn.getAttribute("data-copy-idx"));
+      btn.addEventListener("click", () => copyText(prompts[idx].message, btn));
+    });
+    drawerBody.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.addEventListener("click", () => selectNode(btn.getAttribute("data-jump")));
+    });
+    document.getElementById("btnToggleLit").addEventListener("click", () => toggleLit(node.id));
+    const nxtBtn = document.getElementById("btnNextNode");
+    if (nxtBtn && nextId) nxtBtn.addEventListener("click", () => selectNode(nextId));
+  }
+
+  function selectNode(id) {
+    if (!nodesById.has(id)) return;
+    selectedId = id;
+    activeTab = "node";
+    document.getElementById("tabNode").classList.add("active");
+    document.getElementById("tabOverview").classList.remove("active");
+    const n = nodesById.get(id);
+    ripples.push({ x: n.x, y: n.y, r: n.r, maxR: 84, alpha: 0.8, color: CAT_META[n.category].color });
+    renderDrawer();
+    drawerBody.scrollTop = 0;
+  }
+
+  document.getElementById("btnJumpFirst").addEventListener("click", () => {
+    const firstId = DATA.journey[0] ? DATA.journey[0].node_id : simNodes[0].id;
+    selectNode(firstId);
+  });
+  document.querySelectorAll("[data-filter]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      filterCat = btn.getAttribute("data-filter");
+    });
+  });
+  document.getElementById("btnPulsePath").addEventListener("click", e => {
+    showPulsePath = !showPulsePath;
+    e.currentTarget.classList.toggle("active", showPulsePath);
+  });
+  document.getElementById("btnResetView").addEventListener("click", () => {
+    cam = { x: 0, y: 0, zoom: 0.92 };
+  });
+  document.getElementById("tabNode").addEventListener("click", () => {
+    activeTab = "node";
+    document.getElementById("tabNode").classList.add("active");
+    document.getElementById("tabOverview").classList.remove("active");
+    renderDrawer();
+  });
+  document.getElementById("tabOverview").addEventListener("click", () => {
+    activeTab = "overview";
+    document.getElementById("tabOverview").classList.add("active");
+    document.getElementById("tabNode").classList.remove("active");
+    renderDrawer();
+  });
+
+  function openModal(title, html) {
+    document.getElementById("modalTitle").textContent = title;
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("modalBackdrop").classList.add("open");
+  }
+  document.getElementById("modalClose").addEventListener("click", () => {
+    document.getElementById("modalBackdrop").classList.remove("open");
+  });
+  document.getElementById("modalBackdrop").addEventListener("click", e => {
+    if (e.target.id === "modalBackdrop") e.currentTarget.classList.remove("open");
+  });
+  document.getElementById("btnBoundary").addEventListener("click", () => {
+    const html = `
+      <p class="plain-text" style="margin-bottom:12px;color:#656058;">AI 擅长把对话展开，但它猜不到你手里的真实前提，也不能替真人拍板：</p>
+      ${DATA.failure_boundaries.map((b, i) => `
+        <div class="card" style="background:#fff7f4;border-color:#efb9ae;">
+          <div style="font-weight:800;color:#a82511;margin-bottom:5px;">边界 ${i + 1}：${escapeHtml(b.boundary)}</div>
+          <div style="font-size:13.5px;color:#2f2c27;"><b>你需要补做：</b>${escapeHtml(b.user_action)}</div>
+        </div>`).join("")}`;
+    openModal("⚠ 一句大实话：这些事 AI 替不了你", html);
+  });
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(300, Math.floor(rect.height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function screenToWorld(sx, sy) {
+    const rect = canvas.getBoundingClientRect();
+    const cx = rect.width / 2;
+    const cy = rect.height / 2;
+    return {
+      x: (sx - cx - cam.x) / cam.zoom,
+      y: (sy - cy - cam.y) / cam.zoom
+    };
+  }
+  function hitTest(wx, wy) {
+    for (let i = simNodes.length - 1; i >= 0; i--) {
+      const n = simNodes[i];
+      const dx = wx - n.x, dy = wy - n.y;
+      if (dx * dx + dy * dy <= (n.r + 12) * (n.r + 12)) return n;
+    }
+    return null;
+  }
+
+  canvas.addEventListener("mousedown", e => {
+    const rect = canvas.getBoundingClientRect();
+    const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    const hit = hitTest(w.x, w.y);
+    if (hit) {
+      dragNode = hit;
+      dragNode._moved = false;
+      canvas.classList.add("dragging");
+    } else {
+      isPanning = true;
+      panStart = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y };
+      canvas.classList.add("dragging");
+    }
+  });
+  window.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const w = screenToWorld(e.clientX - rect.left, e.clientY - rect.top);
+    if (dragNode) {
+      dragNode.x = w.x;
+      dragNode.y = w.y;
+      dragNode.vx = 0;
+      dragNode.vy = 0;
+      dragNode._moved = true;
+    } else if (isPanning) {
+      cam.x = panStart.cx + (e.clientX - panStart.x);
+      cam.y = panStart.cy + (e.clientY - panStart.y);
+    } else {
+      const h = hitTest(w.x, w.y);
+      hoverId = h ? h.id : null;
+      canvas.style.cursor = h ? "pointer" : "grab";
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    if (dragNode) {
+      if (!dragNode._moved) selectNode(dragNode.id);
+      dragNode = null;
+    }
+    isPanning = false;
+    canvas.classList.remove("dragging");
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.1 : 0.91;
+    cam.zoom = Math.max(0.45, Math.min(2.2, cam.zoom * factor));
+  }, { passive: false });
+
+  function stepPhysics() {
+    for (let i = 0; i < simNodes.length; i++) {
+      const a = simNodes[i];
+      if (a === dragNode) continue;
+      const targetR = a.category === "core" ? 0 : a.category === "foundation" ? 145 : a.category === "action" ? 255 : 355;
+      const dist = Math.hypot(a.x, a.y) || 1;
+      if (a.category === "core") {
+        a.vx += -a.x * 0.045;
+        a.vy += -a.y * 0.045;
+      } else {
+        const dr = targetR - dist;
+        a.vx += (a.x / dist) * dr * 0.0085;
+        a.vy += (a.y / dist) * dr * 0.0085;
+      }
+      for (let j = i + 1; j < simNodes.length; j++) {
+        const b = simNodes[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d2 = Math.max(625, dx * dx + dy * dy);
+        const d = Math.sqrt(d2);
+        const rep = 6400 / d2;
+        const fx = (dx / d) * rep, fy = (dy / d) * rep;
+        a.vx -= fx; a.vy -= fy;
+        if (b !== dragNode) { b.vx += fx; b.vy += fy; }
+      }
+    }
+    simEdges.forEach(e => {
+      const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const rest = (e.s.category === "core" || e.t.category === "core") ? 150 : 165;
+      const f = (d - rest) * 0.0038;
+      if (e.s !== dragNode) { e.s.vx += (dx / d) * f; e.s.vy += (dy / d) * f; }
+      if (e.t !== dragNode) { e.t.vx -= (dx / d) * f; e.t.vy -= (dy / d) * f; }
+    });
+    simNodes.forEach(n => {
+      if (n === dragNode) return;
+      n.vx *= 0.84; n.vy *= 0.84;
+      n.x += n.vx; n.y += n.vy;
+    });
+  }
+
+  function quadPoint(x0, y0, cx, cy, x1, y1, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * x0 + 2 * u * t * cx + t * t * x1,
+      y: u * u * y0 + 2 * u * t * cy + t * t * y1
+    };
+  }
+
+  let tick = 0;
+  function draw() {
+    tick += 0.016;
+    stepPhysics();
+
+    const rect = canvas.getBoundingClientRect();
+    const W = rect.width, H = rect.height;
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(W / 2 + cam.x, H / 2 + cam.y);
+    ctx.scale(cam.zoom, cam.zoom);
+
+    [145, 255, 355].forEach((rr, idx) => {
+      ctx.beginPath();
+      ctx.arc(0, 0, rr, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(255,255,255,${0.055 - idx * 0.01})`;
+      ctx.setLineDash([4, 8]);
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    });
+
+    simEdges.forEach(e => {
+      const mx = (e.s.x + e.t.x) * 0.5, my = (e.s.y + e.t.y) * 0.5;
+      const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len, ny = dx / len;
+      const cx = mx + nx * e.curveOffset, cy = my + ny * e.curveOffset;
+
+      const touchSelected = e.s.id === selectedId || e.t.id === selectedId || e.s.id === hoverId || e.t.id === hoverId;
+      const onJourney = showPulsePath && journeyPairs.has(e.s.id + "->" + e.t.id);
+      const dimmed = filterCat !== "all" && e.s.category !== filterCat && e.t.category !== filterCat && e.s.category !== "core" && e.t.category !== "core";
+
+      ctx.beginPath();
+      ctx.moveTo(e.s.x, e.s.y);
+      ctx.quadraticCurveTo(cx, cy, e.t.x, e.t.y);
+      if (dimmed) {
+        ctx.strokeStyle = "rgba(255,255,255,0.06)";
+        ctx.lineWidth = 1;
+      } else if (touchSelected) {
+        ctx.strokeStyle = "rgba(242,169,59,0.78)";
+        ctx.lineWidth = 2.6;
+      } else if (onJourney) {
+        ctx.strokeStyle = "rgba(53,198,179,0.52)";
+        ctx.lineWidth = 2.0;
+      } else {
+        ctx.strokeStyle = "rgba(243,239,232,0.18)";
+        ctx.lineWidth = 1.3;
+      }
+      ctx.stroke();
+
+      if (!dimmed && (touchSelected || onJourney || e.idx % 2 === 0)) {
+        const speed = touchSelected ? 0.58 : onJourney ? 0.44 : 0.24;
+        const pt = (tick * speed + e.idx * 0.19) % 1;
+        const pos = quadPoint(e.s.x, e.s.y, cx, cy, e.t.x, e.t.y, pt);
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, touchSelected ? 3.8 : 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = touchSelected ? "#ffd079" : onJourney ? "#5ef0dc" : "rgba(243,239,232,0.58)";
+        ctx.fill();
+      }
+    });
+
+    for (let i = ripples.length - 1; i >= 0; i--) {
+      const rp = ripples[i];
+      rp.r += 2.7;
+      rp.alpha *= 0.94;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = rp.color;
+      ctx.globalAlpha = Math.max(0, rp.alpha);
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+      if (rp.r >= rp.maxR || rp.alpha < 0.04) ripples.splice(i, 1);
+    }
+
+    simNodes.forEach(n => {
+      const cm = CAT_META[n.category] || CAT_META.action;
+      const isSelected = n.id === selectedId;
+      const isHover = n.id === hoverId;
+      const isLit = litIds.has(n.id);
+      const dimmed = filterCat !== "all" && n.category !== filterCat && n.category !== "core";
+      const breathe = 1 + 0.035 * Math.sin(tick * 2.2 + n.idx);
+      const rr = n.r * breathe;
+
+      ctx.save();
+      ctx.globalAlpha = dimmed ? 0.22 : 1;
+
+      const grad = ctx.createRadialGradient(n.x, n.y, rr * 0.2, n.x, n.y, rr * (isSelected || isLit ? 2.5 : 1.8));
+      grad.addColorStop(0, isLit ? "rgba(255,220,130,0.8)" : cm.glow);
+      grad.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, rr * (isSelected || isLit ? 2.5 : 1.8), 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, rr, 0, Math.PI * 2);
+      ctx.fillStyle = isLit ? "#fff4d6" : "#181b24";
+      ctx.fill();
+      ctx.lineWidth = isSelected ? 3.8 : isHover ? 3.0 : 2.2;
+      ctx.strokeStyle = isSelected ? "#ffffff" : cm.color;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, rr * 0.42, 0, Math.PI * 2);
+      ctx.fillStyle = cm.color;
+      ctx.fill();
+
+      ctx.font = `${n.category === "core" ? "800 16px" : isSelected ? "800 15px" : "700 14px"} ${getComputedStyle(document.body).fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const tw = ctx.measureText(n.label).width;
+      const bw = tw + 16;
+      const bh = 24;
+      const by = n.y + rr + 19;
+      ctx.fillStyle = isSelected ? "rgba(223,74,50,0.92)" : "rgba(12,14,19,0.88)";
+      ctx.beginPath();
+      ctx.roundRect(n.x - bw / 2, by - bh / 2, bw, bh, 8);
+      ctx.fill();
+      ctx.fillStyle = isSelected ? "#ffffff" : "#f2ede4";
+      ctx.fillText(n.label, n.x, by + 0.5);
+
+      ctx.restore();
+    });
+
+    ctx.restore();
+    requestAnimationFrame(draw);
+  }
+
+  window.__synapseDebug = {
+    getNodeScreenPos(id) {
+      const n = nodesById.get(id);
+      if (!n) return null;
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: rect.left + rect.width / 2 + cam.x + n.x * cam.zoom,
+        y: rect.top + rect.height / 2 + cam.y + n.y * cam.zoom,
+        label: n.label
+      };
+    },
+    selectNode,
+    getIds: () => simNodes.map(n => n.id)
+  };
+
+  updateProgress();
+  renderDrawer();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

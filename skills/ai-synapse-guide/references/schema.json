@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AISynapseGuideNetworkV2",
+  "type": "object",
+  "required": ["meta", "anchor", "conversation_openers", "nodes", "edges", "journey", "failure_boundaries"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "subtitle", "domain", "target_user", "summary_4lines"],
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "subtitle": { "type": "string", "minLength": 4, "maxLength": 90 },
+        "domain": { "type": "string", "minLength": 2, "maxLength": 24 },
+        "target_user": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "summary_4lines": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 4 },
+          "minItems": 3,
+          "maxItems": 4
+        }
+      }
+    },
+    "anchor": {
+      "type": "object",
+      "required": ["raw_input", "real_goal", "first_step_hint", "first_prompt_copy"],
+      "properties": {
+        "raw_input": { "type": "string", "minLength": 2 },
+        "real_goal": { "type": "string", "minLength": 4 },
+        "first_step_hint": { "type": "string", "minLength": 4 },
+        "first_prompt_copy": { "type": "string", "minLength": 10 }
+      }
+    },
+    "conversation_openers": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["label", "fit_for", "first_message", "target_node_id"],
+        "properties": {
+          "label": { "type": "string", "minLength": 2, "maxLength": 22 },
+          "fit_for": { "type": "string", "minLength": 4, "maxLength": 60 },
+          "first_message": { "type": "string", "minLength": 10 },
+          "target_node_id": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 16,
+      "items": {
+        "type": "object",
+        "required": ["id", "label", "category", "layer", "plain_explain", "importance"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-zA-Z0-9_-]+$" },
+          "label": { "type": "string", "minLength": 2, "maxLength": 18 },
+          "category": { "type": "string", "enum": ["core", "foundation", "action", "upgrade"] },
+          "layer": { "type": "integer", "minimum": 1, "maximum": 4 },
+          "plain_explain": { "type": "string", "minLength": 8, "maxLength": 160 },
+          "jargon_buster": { "type": "string" },
+          "importance": { "type": "integer", "minimum": 1, "maximum": 5 },
+          "better_guide": {
+            "type": "object",
+            "required": ["score_60", "score_95", "check_item"],
+            "properties": {
+              "score_60": { "type": "string", "minLength": 6 },
+              "score_95": { "type": "string", "minLength": 6 },
+              "check_item": { "type": "string", "minLength": 6 }
+            }
+          },
+          "prompts": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "required": ["stage", "stage_label", "message", "expected_reply", "why_works"],
+              "properties": {
+                "stage": { "type": "string", "enum": ["starter", "advance", "polish"] },
+                "stage_label": { "type": "string", "minLength": 2 },
+                "message": { "type": "string", "minLength": 12 },
+                "expected_reply": { "type": "string", "minLength": 6 },
+                "why_works": { "type": "string", "minLength": 6 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "minItems": 9,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": ["source", "target", "relation"],
+        "properties": {
+          "source": { "type": "string" },
+          "target": { "type": "string" },
+          "relation": { "type": "string", "minLength": 2, "maxLength": 16 },
+          "strength": { "type": "integer", "minimum": 1, "maximum": 3 }
+        }
+      }
+    },
+    "journey": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["step", "node_id", "goal"],
+        "properties": {
+          "step": { "type": "integer", "minimum": 1 },
+          "node_id": { "type": "string" },
+          "goal": { "type": "string", "minLength": 4 }
+        }
+      }
+    },
+    "failure_boundaries": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "required": ["boundary", "user_action"],
+        "properties": {
+          "boundary": { "type": "string", "minLength": 8 },
+          "user_action": { "type": "string", "minLength": 6 }
+        }
+      }
+    }
+  }
+}
